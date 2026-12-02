@@ -42,9 +42,15 @@ module DisplayWidth
   # DisplayWidth::Policy.new.cells(props)     # => 1
   # DisplayWidth.props(0x1F600).pictographic? # => true
   # ```
-  record Props, bits : UInt16 do
+  struct Props
+    # :nodoc:
     # Bits: Grapheme_Cluster_Break (0-3), Indic_Conjunct_Break (4-5), Extended_Pictographic (6),
     # emoji presentation base (7), `Cells` class (8-9) and invalid (10).
+    getter bits : UInt16
+
+    # :nodoc:
+    def initialize(@bits : UInt16)
+    end
 
     # :nodoc:
     def self.pack(gcb : Break, incb : Conjunct, pictographic : Bool, emoji_base : Bool, cells : Cells, invalid : Bool) : self

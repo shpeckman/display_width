@@ -41,7 +41,7 @@ DisplayWidth.pad("漢", 4)           # => "漢  "
 - [Placing code points](#placing-code-points)
 - [How cells are counted](#how-cells-are-counted)
 - [Performance](#performance)
-- [Updating Unicode](#updating-unicode)
+- [Unicode version](#unicode-version)
 
 ## Installation
 
@@ -291,7 +291,8 @@ placer.put(0x301)      # => Start, placer.width == 0: no cell to join, drop it
 `policy=` switches policies (for mode 2027) from the next code point on.
 
 For a fast path, `DisplayWidth.props(codepoint)` gives a code point's
-`Props`, and `Policy#cells(props)` its cells. While `Placer#plain?`, a code
+`Props`, and `Policy#cells(props)` its cells. `put(codepoint, props)` places a
+code point whose `Props` the caller already has. While `Placer#plain?`, a code
 point whose `Props#plain?` holds (and is not `Props#invalid?`) starts a cell
 of its own; `Placer#plain!(codepoint, width)` records it without a full step.
 
@@ -329,8 +330,8 @@ example `"\u{0600}a"`). It also predates Unicode 18's revised rule GB9c.
 
 ## Performance
 
-`make bench` measures lines of about 80 columns on an Intel i5-1240P, pinned
-to one performance core. The styled line holds ten escape sequences: styles
+Measured on lines of about 80 columns, on an Intel i5-1240P pinned to one
+performance core. The styled line holds ten escape sequences: styles
 and an OSC 8 hyperlink.
 
 | Line (bytes)   | `of(String)` | `each_cluster` | `Stream#advance` |
@@ -346,11 +347,8 @@ None of them allocates: a `Stream` is a struct. For comparison, the standard
 library's `String#each_grapheme` takes 1.4 to 6.3 µs on the same lines without
 measuring widths.
 
-## Updating Unicode
+## Unicode version
 
-The tables live in `src/display_width/data/tables.bin` (about 34 KB), embedded at compile time.
-`make tables` regenerates it, with the conformance data in `spec/data`, from
-unicode.org; `make tables UCD=dir` reads a local mirror of
-`Public/<version>/` instead. The Unicode version is `UNICODE_VERSION` in
-`tools/gen_tables.cr`; `DisplayWidth::UNICODE_VERSION` reports the version
-the tables were built from.
+`DisplayWidth::UNICODE_VERSION` gives the Unicode version of the tables
+(`"18.0.0"`). The tables add about 34 KB to the binary, embedded at compile
+time.

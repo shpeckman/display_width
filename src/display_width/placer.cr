@@ -91,8 +91,8 @@ module DisplayWidth
       @segmenter.reset
     end
 
-    # Returns whether a code point whose `Props#plain?` holds starts a cell here when it has a width, so that
-    # `plain!` may stand in for `put`: unless a Prepend came last.
+    # Returns `true` when a code point whose `Props#plain?` holds and that has a width would start a
+    # cell here, so that `plain!` may stand in for `put`. Returns `false` after a Prepend.
     @[AlwaysInline]
     def plain? : Bool
       @segmenter.plain?
